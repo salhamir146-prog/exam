@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<title>آزمون</title>
+<style>
+    body {
+        font-family: sans-serif;
+        background: #f5f5f5;
+        margin: 0;
+        padding: 0;
+    }
+    #container {
+        width: 95%;
+        max-width: 500px;
+        margin: 40px auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+    }
+    button {
+        padding: 10px 18px;
+        background: #1976d2;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+    button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    #teacherBtn {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        padding: 7px 12px;
+        font-size: 12px;
+        background: #444;
+    }
+    .option {
+        background: #eee;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    .option.disabled {
+        pointer-events: none;
+        opacity: 0.6;
+    }
+</style>
+</head>
+<body>
+
+<button id="teacherBtn">پنل دبیر</button>
+
+<div id="container">
+    <h2>ورود به آزمون</h2>
+    <input id="nameInput" type="text" placeholder="نام خود را وارد کنید" style="width:100%;padding:10px;">
+    <button onclick="startExam()" id="startBtn">شروع آزمون</button>
+</div>
+
+<script>
+// لیست سؤالات
+const questions = [
+    {q:"چرا برخی افراد با اینکه می‌دانند کاری درست است، آن را انجام نمی‌دهند؟", o:["چون به نتیجه آن شک دارند","چون از خنده و تمسخر دیگران می‌ترسند","چون وقت کافی ندارند","چون به آن علاقه‌ای ندارند"], a:1},
+    {q:"معیار جوانی از دیدگاه خداوند چیست؟", o:["سن و سال","قدرت بدنی","ظاهر زیبا","ایمان و نشاط درونی"], a:3},
+    {q:"رابطه ایمان و نشاط چگونه است؟", o:["ایمان باعث ترس از آینده می‌شود","ایمان انسان را از شادی دور می‌کند","ایمان باعث امید، انگیزه و نشاط می‌شود","ایمان فقط در عبادات کاربرد دارد"], a:2},
+    {q:"چرا باید قبل از نماز وضو بگیریم؟", o:["چون وضو باعث تمیزی بدن می‌شود","چون وضو باعث آرامش می‌شود","چون خداوند دستور داده و ما اطاعت می‌کنیم","چون دیگران هم این کار را می‌کنند"], a:2},
+    {q:"اگر ناخن مصنوعی مانع رسیدن آب وضو باشد، چه باید کرد؟", o:["وضو بگیرد و نماز بخواند","تیمم کند و بعد از برداشتن ناخن نمازها را قضا کند","فقط تیمم کند","نیازی به کاری نیست"], a:1},
+    {q:"چرا برخی افراد خدا را خالق می‌دانند ولی ربّ نمی‌دانند؟", o:["چون به خدا ایمان ندارند","چون فکر می‌کنند خودشان می‌دانند چگونه زندگی کنند","چون خدا را نمی‌شناسند","چون به پیامبران ایمان ندارند"], a:1},
+    {q:"چرا باید راه درست زندگی را از خدا بیاموزیم؟", o:["چون دیگران نمی‌توانند راهنمایی کنند","چون خداوند ما را مجبور به اطاعت کرده","چون خدا خالق ماست و بهتر از هر کسی مصلحت ما را می‌داند","چون در قرآن این‌گونه آمده"], a:2},
+    {q:"شرط نجات از بن‌بست‌های زندگی چیست؟", o:["تلاش زیاد و مشورت","صبوری و اعتماد به خدا","کمک گرفتن از دوستان","آزمون و خطا"], a:1},
+    {q:"نیت در نماز چه جایگاهی دارد؟", o:["مستحب است","فقط نماز جماعت لازم دارد","از ارکان نماز است و بدون آن نماز باطل است","فقط نماز واجب لازم دارد"], a:2},
+    {q:"اگر در نماز عصر یادش بیاید ظهر را نخوانده، چه کند؟", o:["بشکند از اول بخواند","ادامه دهد بعداً بخواند","نیت را به ظهر برگرداند و بعد عصر را بخواند","هر دو را آخر بخواند"], a:2},
+    {q:"تملیخا چگونه خدا را شناخت؟", o:["با سخن پیامبر","با معجزه","با تفکر در آسمان و زمین","با مطالعه"], a:2},
+    {q:"چرا آرامش واقعی در ایمان است؟", o:["ثروت می‌دهد","وعده بهشت داده","از ترس و اضطراب نجات می‌دهد","مردم مؤمن را دوست دارند"], a:2},
+    {q:"مردم زمان اصحاب کهف خوشبختی را در چه می‌دیدند؟", o:["عبادت خدا","علم","ثروت و مقام","خدمت به دیگران"], a:2},
+    {q:"تسبیحات حضرت زهرا کدام است؟", o:["33 الله‌اکبر،33 سبحان،34 حمد","34 الله‌اکبر،33 حمد،33 سبحان","33 سبحان،33 حمد،34 الله‌اکبر","34 سبحان،34 حمد،34 الله‌اکبر"], a:1},
+    {q:"نماز چه پیامی درباره قدرت‌ها دارد؟", o:["باید ترسید","خدا قوی‌تر است و ما را یاری می‌کند","باید سازش کرد","آن‌ها همیشه پیروزند"], a:1},
+    {q:"چرا مؤمن شجاع است؟", o:["اعتماد به خود","کمک گرفتن از دیگران","سپردن نتیجه به خدا","نترسیدن از خطر"], a:2},
+    {q:"اگر در مجلس گناه باشد، وظیفه چیست؟", o:["ماندن","بی‌تفاوت","ترک یا تذکر دادن","فقط دعا"], a:2},
+    {q:"چرا نباید همرنگ جماعت شد؟", o:["جماعت اشتباه است","خدا ناراضی است","باید رنگ جماعت را تغییر داد","تنهایی بهتر است"], a:2},
+    {q:"قیام در نماز کجا رکن است؟", o:["حمد و سوره","بعد رکوع","تکبیرة‌الاحرام و قبل رکوع","بین دو سجده"], a:2},
+    {q:"چه زمانی می‌شود نشسته نماز خواند؟", o:["اگر خسته باشد","وقت کم باشد","اگر ایستادن ضرر دارد یا نتواند","در سفر"], a:2},
+];
+
+// جلوگیری از تقلب
+let cheating = localStorage.getItem("cheated") === "true";
+let studentName = "";
+let index = 0;
+let score = 0;
+
+// اگر قبلاً تقلب کرده باشد، اجازه ورود نمی‌دهیم
+window.onload = () => {
+    if (cheating) {
+        document.getElementById("startBtn").disabled = true;
+        document.getElementById("container").innerHTML = "<h3 style='color:red'>شما قبلاً تقلب کرده‌اید و اجازه شرکت در آزمون ندارید.</h3>";
+    }
+};
+
+// خروج از صفحه = تقلب
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        localStorage.setItem("cheated", "true");
+        alert("❌ تقلب تشخیص داده شد!");
+        location.reload();
+    }
+});
+
+// شروع آزمون
+function startExam() {
+    if (cheating) return;
+
+    studentName = document.getElementById("nameInput").value.trim();
+    if (!studentName) return alert("نام را وارد کنید!");
+
+    // شافل سؤالات
+    questions.sort(() => Math.random() - 0.5);
+
+    loadQuestion();
+}
+
+// نمایش سؤال
+function loadQuestion() {
+    if (index >= questions.length) return finishExam();
+
+    let q = questions[index];
+    let html = `<h3>سؤال ${index+1}</h3><p>${q.q}</p>`;
+
+    q.o.forEach((opt, i) => {
+        html += `<div class='option' onclick='choose(${i})'>${opt}</div>`;
+    });
+
+    document.getElementById("container").innerHTML = html;
+}
+
+// انتخاب گزینه
+function choose(i) {
+    let q = questions[index];
+
+    // غیرقابل تغییر کردن
+    document.querySelectorAll(".option").forEach(op=>{
+        op.classList.add("disabled");
+    });
+
+    // ثبت امتیاز
+    if (i === q.a) score++;
+
+    // رفتن به سؤال بعدی
+    setTimeout(()=>{
+        index++;
+        loadQuestion();
+    }, 600);
+}
+
+// پایان آزمون
+function finishExam() {
+    // ذخیره نمره
+    let list = JSON.parse(localStorage.getItem("grades") || "[]");
+    list.push({name: studentName, score: score});
+    localStorage.setItem("grades", JSON.stringify(list));
+
+    document.getElementById("container").innerHTML =
+        `<h2>پایان آزمون</h2>
+         <p>نمره شما: <b>${score} از 20</b></p>`;
+}
+
+// پنل دبیر
+document.getElementById("teacherBtn").onclick = () => {
+    let pass = prompt("رمز ورود:");
+    if (pass !== "nuGGsjznnK51679") return alert("رمز اشتباه است!");
+
+    let list = JSON.parse(localStorage.getItem("grades") || "[]");
+
+    let html = "<h2>لیست نمرات</h2>";
+    if (list.length === 0) html += "<p>تا کنون هیچ نمره‌ای ثبت نشده است.</p>";
+
+    list.forEach(s => {
+        html += `<p>👤 ${s.name} — ⭐ نمره: ${s.score}</p>`;
+    });
+
+    document.getElementById("container").innerHTML = html;
+};
+</script>
+
+</body>
+</html>
